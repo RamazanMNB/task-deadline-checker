@@ -12,12 +12,13 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import unicodedata
 from datetime import date
 
 # "Due soon" window in days, per priority (inclusive).
 SOON_WINDOW = {"low": 1, "medium": 2, "high": 3}
 TITLE_MAX = 50
-_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")  # ASCII digits only
 
 
 # ---------- 1. Validation ----------
@@ -40,8 +41,9 @@ def validate(title, due_date, priority, today):
         errors.append("title: must not be empty")
     elif len(clean_title) > TITLE_MAX:
         errors.append(f"title: must be at most {TITLE_MAX} characters")
-    elif any(ord(c) < 32 or ord(c) == 127 for c in clean_title):
-        errors.append("title: must not contain control characters")
+    elif any(unicodedata.category(c) in ("Cc", "Cf") for c in clean_title):
+        # Cc = control chars, Cf = invisible/format chars (zero-width, bidi override)
+        errors.append("title: must not contain control or invisible characters")
 
     clean_priority = priority.strip().lower() if isinstance(priority, str) else ""
     if clean_priority not in SOON_WINDOW:

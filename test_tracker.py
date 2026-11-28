@@ -58,5 +58,29 @@ class CommonSuite(unittest.TestCase):
         self.assertEqual(a["status"], "DUE_SOON")
 
 
+class RegressionSuite(unittest.TestCase):
+    """Added after agentic review (findings F1, F2, F3, F5)."""
+
+    def test_R1_zero_width_title_rejected(self):  # F1
+        r = check_task("\u200b", "2026-12-01", "high", TODAY)
+        self.assertFalse(r["ok"])
+        self.assertIn("title: must not contain control or invisible characters", r["errors"])
+
+    def test_R2_bidi_override_rejected(self):  # F2
+        r = check_task("ok\u202etxt.exe", "2026-12-01", "high", TODAY)
+        self.assertFalse(r["ok"])
+        self.assertIn("title: must not contain control or invisible characters", r["errors"])
+
+    def test_R3_non_ascii_digits_get_format_error(self):  # F3
+        r = check_task("t", "\u0662\u0660\u0662\u0666-\u0661\u0662-\u0660\u0661", "high", TODAY)
+        self.assertIn("due_date: must be in YYYY-MM-DD format", r["errors"])
+
+    def test_R4_title_too_long_and_newline(self):  # F5 (coverage gap)
+        self.assertIn("title: must be at most 50 characters",
+                      check_task("a" * 51, "2026-12-01", "high", TODAY)["errors"])
+        self.assertIn("title: must not contain control or invisible characters",
+                      check_task("a\nb", "2026-12-01", "high", TODAY)["errors"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -17,7 +17,7 @@ Fictional data only. Python 3.9+, standard library only.
 - days_left < 0 -> OVERDUE
 - 0 <= days_left <= window -> DUE_SOON, window: low=1, medium=2, high=3
 - otherwise OK
-- title: 1-50 chars after trim, no control characters
+- title: 1-50 chars after trim, no control or invisible (zero-width, bidi) characters
 - priority: low | medium | high (case-insensitive, trimmed)
 - dates: strict YYYY-MM-DD, must be a real calendar date
 - invalid input never raises; all errors are returned together
